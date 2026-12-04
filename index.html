@@ -133,6 +133,27 @@ label.lb{display:block;font-weight:600;font-size:16px;margin:0 0 8px}
 .look[aria-pressed=true]{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2)}
 .swatch{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid #ffffff22}
 .ok{color:var(--ok);font-size:14px}
+.exrow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
+.thumb{position:relative;width:72px;height:86px;border-radius:12px;border:1px solid #1d4b56;background:radial-gradient(90% 60% at 50% 100%,#0f4250,#061219 72%);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;color:#8ff7ff;font-size:11px;font-weight:600}
+.thumb svg{width:72px;height:68px}
+.thumb span{padding:0 0 5px}
+.thumb::after,.stage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(127,246,255,.07) 0 1px,transparent 1px 3px);pointer-events:none}
+.watch{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid #1d4b56;background:#071a20;color:#8ff7ff;font-size:13px;font-weight:600;margin-top:6px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62)}
+.sheet[hidden]{display:none}
+.sheet>div{width:100%;max-width:560px;max-height:94vh;overflow:auto;background:linear-gradient(160deg,var(--plate),var(--plate2));border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom))}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.shead h3{margin:0;font-size:22px;letter-spacing:-.4px}
+.shead p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.stage{position:relative;height:min(50vh,360px);border-radius:18px;overflow:hidden;background:radial-gradient(70% 55% at 50% 100%,#0f4654,#05121a 72%);border:1px solid #1d4b56}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;animation:flick 2.6s infinite}
+@keyframes flick{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.86}52%{opacity:1}}
+.stage .cap{position:absolute;left:12px;top:10px;font-size:12px;font-weight:600;color:#8ff7ff;opacity:.8}
+.speed{position:absolute;right:10px;top:8px;z-index:2;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid #1d4b56;background:#071a20cc;color:#8ff7ff;font-size:13px;font-weight:600}
+.steps{margin:14px 0 0;padding-left:22px;font-size:15px}.steps li{margin:8px 0}
+.mistake{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--ink);font-size:14px}
+.mistake b{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.stage svg{animation:none}}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 </style>
 </head>
@@ -230,6 +251,17 @@ label.lb{display:block;font-weight:600;font-size:16px;margin:0 0 8px}
   <p class="upd" style="text-align:center;margin-top:28px" id="ver"></p>
 </main>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <filter id="hglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="hplat" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7ff6ff" stop-opacity=".55"/><stop offset=".6" stop-color="#2bc8dc" stop-opacity=".18"/><stop offset="1" stop-color="#2bc8dc" stop-opacity="0"/></radialGradient>
+ <linearGradient id="hbeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7ff6ff" stop-opacity=".16"/><stop offset="1" stop-color="#7ff6ff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<div class="sheet" id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="dmName"><div>
+  <div class="shead"><div><h3 id="dmName"></h3><p id="dmMeta"></p></div><button class="icon-btn" type="button" id="dmClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="stage"><span class="cap">Hologram demo</span><button class="speed" type="button" id="dmSpeed">Slow-mo</button><svg id="dmSvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated demonstration"></svg></div>
+  <ol class="steps" id="dmSteps"></ol>
+  <div class="mistake" id="dmMistake"></div>
+</div></div>
 <div class="timer" id="timer" hidden><div>
   <div class="tl"><span id="tmLbl">Rest</span><b id="tmTxt">0:00</b></div>
   <button class="btn ghost sm" type="button" id="tmAdd">+30 s</button>
@@ -246,7 +278,7 @@ label.lb{display:block;font-weight:600;font-size:16px;margin:0 0 8px}
 
 <script>
 {
-const APP_VERSION="2026-12-03a";
+const APP_VERSION="2026-12-03b";
 const LOOKS=[["gunmetal","Gunmetal","#c9a24a"],["steel","Steel","#5b8fd0"],["oxblood","Oxblood","#a8283a"],["carbon","Carbon","#2f8cff"]];
 const PLAN={
  A:{name:"Workout A",sub:"Push + legs · ~45 min",ex:[
@@ -314,6 +346,95 @@ let sel=TODAY;
 document.documentElement.dataset.look=S.look||"gunmetal";
 $("looks").innerHTML=LOOKS.map(([k,n,c])=>`<button type="button" class="look" data-look="${k}" aria-pressed="${k===S.look}"><span class="swatch" style="background:linear-gradient(135deg,#111,${c})"></span>${n}</button>`).join("");
 
+// ===== hologram exercise demos =====
+// Each demo is two poses (start A, finish B) of a simple 2D skeleton, given as
+// joint angles in degrees: 0 = pointing down, 90 = forward (right), 180 = up, -90 = back (left).
+// t torso, a1u/a1l near arm upper/lower, a2* far arm, l1u/l1l near leg thigh/shin, l2* far leg.
+const BENCH=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="3.5" rx="1"/><path d="M${x+3} ${y+3.5}V90M${x+w-3} ${y+3.5}V90"/>`;
+const DEMO={
+ gsq:{view:"side",db:1,anchor:["a1",48,90],A:{a1u:20,a1l:170},B:{t:150,a1u:50,a1l:175,l1u:88,l1l:-28},
+  steps:["Feet shoulder-width, toes slightly out. Hold one dumbbell at your chest.","Push your hips back and sit down between your heels. Chest up.","Go until your thighs are level with the floor, then drive up through your whole foot."],bad:"Heels lifting or knees caving in."},
+ dbb:{view:"side",db:1,anchor:["hip",58,63],props:BENCH(20,64,48),A:{t:-90,a1u:180,a1l:180,l1u:50,l1l:0},B:{t:-90,a1u:15,a1l:175,l1u:50,l1l:0},
+  steps:["Lie on the bench, feet flat on the floor, dumbbells over your chest.","Lower them slowly to the sides of your chest, elbows about 45° from your body.","Press back up until your arms are straight. Don't bounce."],bad:"Elbows flared straight out to the sides."},
+ sp:{view:"side",db:1,anchor:["hip",44,73],props:BENCH(30,74,26)+`<rect x="28" y="46" width="3.5" height="28" rx="1"/>`,A:{a1u:70,a1l:178,l1u:90,l1l:0},B:{a1u:178,a1l:180,l1u:90,l1l:0},
+  steps:["Sit tall, back against the pad, dumbbells at shoulder height.","Press straight up until your arms are almost straight overhead.","Lower slowly back to your shoulders."],bad:"Arching your lower back to push the weight up."},
+ lr:{view:"front",db:2,anchor:["hip",50,56],A:{a1u:12,a1l:16},B:{a1u:84,a1l:90},
+  steps:["Stand tall, a light dumbbell in each hand at your sides.","Keep a small bend in your elbows and raise your arms out to the sides.","Stop at shoulder height, pause, then lower slowly."],bad:"Swinging your body or going too heavy."},
+ ohx:{view:"side",db:1,anchor:["a1",48,90],A:{a1u:172,a1l:-20},B:{a1u:172,a1l:176},
+  steps:["Hold one dumbbell with both hands above your head.","Keep your elbows pointing up and lower the weight behind your head.","Straighten your arms to press it back up. Only your forearms move."],bad:"Elbows flaring out wide."},
+ plk:{view:"side",anchor:["e1",66,89],dur:3200,A:{t:103,a1l:90,l1u:-77,l1l:-77},B:{t:104,a1l:90,l1u:-76,l1l:-76},
+  steps:["Forearms on the floor, elbows right under your shoulders.","Lift your hips so your body is one straight line from head to heels.","Squeeze your stomach and glutes, breathe, and hold."],bad:"Hips sagging or pushed up high."},
+ rdl:{view:"side",db:1,anchor:["a1",46,90],A:{},B:{t:100,l1u:10,l1l:-4},
+  steps:["Stand tall, dumbbells in front of your thighs, knees soft.","Push your hips back like closing a door with your butt. The weights slide down your legs.","Stop at a stretch in your hamstrings (about mid-shin), then squeeze your hips forward to stand."],bad:"Rounding your back."},
+ row:{view:"side",db:1,anchor:["hip",40,62],props:BENCH(30,79,44),A:{t:92,a2u:30,a2l:-30,l1u:45,l1l:-20,l2u:0,l2l:-90},B:{t:92,a1u:-140,a1l:0,a2u:30,a2l:-30,l1u:45,l1l:-20,l2u:0,l2l:-90},
+  steps:["Put one knee and the same-side hand on the bench, back flat like a table.","Let the dumbbell hang, then pull it up to your hip, elbow close to your body.","Lower slowly until your arm is straight. Finish all reps, then switch sides."],bad:"Twisting your body to swing the weight up."},
+ lng:{view:"side",db:1,anchor:["a1",56,90],A:{},B:{l1u:86,l1l:0,l2u:-22,l2l:-100},
+  steps:["Stand tall with dumbbells at your sides.","Step one foot back and lower until your back knee almost touches the floor.","Push through your front heel to stand back up. Alternate legs."],bad:"Front knee caving inward."},
+ rdf:{view:"front",db:2,anchor:["hip",50,57],A:{ts:.72,a1u:8,a1l:10,l1u:6,l1l:-6},B:{ts:.72,a1u:80,a1l:86,l1u:6,l1l:-6},
+  steps:["Hinge forward until your chest is almost level with the floor, light dumbbells hanging.","Raise your arms out wide, leading with your elbows, squeezing your shoulder blades together.","Lower slowly. Think 'wings', not 'row'."],bad:"Going heavy and jerking the weights."},
+ crl:{view:"side",db:1,anchor:["a1",48,90],A:{},B:{a1u:6,a1l:160},
+  steps:["Stand tall, dumbbells at your sides, palms facing forward.","Curl the weights up toward your shoulders. Elbows stay pinned to your sides.","Squeeze at the top, then lower slowly all the way down."],bad:"Swinging your back to lift the weight."},
+ bss:{view:"side",db:1,anchor:["a1",60,90],props:BENCH(10,74,24),A:{l1u:12,l1l:-4,l2u:-38,l2l:-80},B:{t:172,l1u:84,l1l:-6,l2u:-6,l2l:-139},
+  steps:["Stand in front of a bench and rest the top of your back foot on it.","Lower straight down until your front thigh is about level with the floor.","Drive up through your front heel. Finish all reps, then switch legs."],bad:"Front foot too close to the bench."},
+ idb:{view:"side",db:1,anchor:["hip",52,73],props:BENCH(40,74,18)+`<path d="M41 73L25 51" stroke-width="3.5"/>`,A:{t:-140,a1u:150,a1l:150,l1u:88,l1l:0},B:{t:-140,a1u:-20,a1l:150,l1u:88,l1l:0},
+  steps:["Set the bench to a slight incline. Sit back with the dumbbells at your upper chest.","Press up until your arms are straight over your shoulders.","Lower slowly back to your upper chest."],bad:"Bench set too steep (that turns it into a shoulder press)."},
+ pull:{view:"side",bar:[44,4],anchor:["hip",44,73],props:BENCH(30,74,26)+`<circle cx="44" cy="4" r="2.5"/>`,A:{t:-172,a1u:172,a1l:174,l1u:88,l1l:0},B:{t:-165,a1u:10,a1l:168,l1u:88,l1l:0},
+  steps:["Sit with your knees under the pad and grab the bar a bit wider than your shoulders.","Lean back slightly and pull the bar down to your upper chest.","Squeeze your back, then let the bar rise slowly until your arms are straight."],bad:"Pulling behind your neck or yanking with your whole body."},
+ arn:{view:"front",db:2,anchor:["hip",50,56],A:{a1u:12,a1l:172},B:{a1u:170,a1l:176},
+  steps:["Sit or stand with the dumbbells in front of your shoulders, palms facing you.","As you press up, rotate your palms to face forward.","Finish with your arms overhead, then reverse the twist on the way down."],bad:"Rushing the twist."},
+ pu:{view:"side",anchor:["a1",18,90],A:{t:117,a1u:-8,a1l:0,l1u:-63,l1l:-63},B:{t:98,a1u:-105,a1l:10,l1u:-82,l1l:-82},
+  steps:["Hands on the floor a bit wider than your shoulders, body in a straight line.","Lower your chest to about a fist from the floor, elbows angled back.","Push the floor away to straighten your arms. Drop to your knees if needed."],bad:"Hips sagging or butt sticking up."},
+ walk:{view:"side",anchor:["hip",48,56],dur:1300,props:`<rect x="12" y="90" width="66" height="3" rx="1.5"/><path d="M74 90L76 54H64" stroke-width="2"/>`,A:{a1u:-22,a1l:-5,a2u:22,a2l:45,l1u:22,l1l:-8,l2u:-18,l2l:-30},B:{a1u:22,a1l:45,a2u:-22,a2l:-5,l1u:-18,l1l:-30,l2u:22,l2l:-8},
+  steps:["Set the treadmill to a 6-10% incline at a brisk walking pace (or use the bike).","Stand tall and swing your arms. Don't hold the rails.","Aim for 'breathing hard but can still talk'. Add 2 minutes each week."],bad:"Leaning on the handrails."},
+ dbug:{view:"side",anchor:["hip",56,84],dur:3000,A:{t:-90,a1u:180,a1l:180,a2u:180,a2l:180,l1u:180,l1l:90,l2u:180,l2l:90},B:{t:-90,a1u:180,a1l:180,a2u:-95,a2l:-95,l1u:95,l1l:92,l2u:180,l2l:90},
+  steps:["Lie on your back, arms straight up, knees bent at 90° over your hips.","Press your lower back into the floor. Slowly reach one arm back and the opposite leg out.","Come back to the start and switch sides. Slow is the point."],bad:"Lower back arching off the floor."},
+ splk:{view:"side",anchor:["e1",66,89],dur:3200,A:{t:103,a1l:90,a2u:180,a2l:180,l1u:-77,l1l:-77},B:{t:104,a1l:90,a2u:180,a2l:180,l1u:-76,l1l:-76},
+  steps:["Lie on your side, forearm on the floor under your shoulder, feet stacked.","Lift your hips so your body makes a straight line.","Hold. Your top arm can point up. Then switch sides."],bad:"Hips dropping toward the floor."},
+ str:{view:"side",anchor:["a1",50,90],dur:3800,A:{a1u:174,a1l:178},B:{t:32,a1u:12,a1l:8,l1u:3,l1l:-3},
+  steps:["Stand tall and reach both arms overhead.","Slowly fold forward, reaching toward your toes with soft knees. Hold 30 s.","Hip stretch: lunge position, push your hips forward, 30 s each side."],bad:"Bouncing in the stretch."}
+};
+DEMO.walk2={...DEMO.walk,props:"",steps:["Walk outside at a brisk pace, or play any sport you like.","Swing your arms and keep your head up.","30-45 minutes. This is easy movement, not training."],bad:"Skipping it. Easy days still count."};
+const DEG=Math.PI/180,dv=a=>[Math.sin(a*DEG),Math.cos(a*DEG)],mv=(p,l,a)=>[p[0]+dv(a)[0]*l,p[1]+dv(a)[1]*l];
+const LEN={t:22,n:7.5,ua:13,fa:12,th:17,sh:17,ft:5};
+function fullPose(d,p){const f=d.view==="front",q=Object.assign({t:180,ts:1,a1u:0,a1l:0,l1u:0,l1l:0},p);
+ for(const [k,s] of [["a2u","a1u"],["a2l","a1l"],["l2u","l1u"],["l2l","l1l"]])if(q[k]===undefined)q[k]=f?-q[s]:q[s];return q}
+function joints(d,q){const f=d.view==="front",P={hip:[0,0]};
+ P.neck=mv(P.hip,LEN.t*q.ts,q.t);P.head=mv(P.neck,LEN.n,q.t);
+ P.s1=mv(P.neck,f?7:0,q.t-90);P.s2=mv(P.neck,f?7:0,q.t+90);P.h1=mv(P.hip,f?4:0,q.t-90);P.h2=mv(P.hip,f?4:0,q.t+90);
+ for(const i of [1,2]){P["e"+i]=mv(P["s"+i],LEN.ua,q[`a${i}u`]);P["w"+i]=mv(P["e"+i],LEN.fa,q[`a${i}l`]);
+  P["k"+i]=mv(P["h"+i],LEN.th,q[`l${i}u`]);P["a"+i]=mv(P["k"+i],LEN.sh,q[`l${i}l`]);
+  P["f"+i]=f?mv(P["a"+i],3,i===1?90:-90):mv(P["a"+i],LEN.ft,q[`l${i}l`]+90)}
+ const [k,x,y]=d.anchor,o=[x-P[k][0],y-P[k][1]];for(const j in P)P[j]=[P[j][0]+o[0],P[j][1]+o[1]];return P}
+const pl=(...ps)=>`<polyline points="${ps.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}"/>`;
+function dumbbell(d,p){const [x,y]=p;return d.view==="front"?`<path d="M${(x-4.5).toFixed(1)} ${y.toFixed(1)}h9"/><rect x="${(x-6).toFixed(1)}" y="${(y-2.6).toFixed(1)}" width="2.2" height="5.2" rx=".6"/><rect x="${(x+3.8).toFixed(1)}" y="${(y-2.6).toFixed(1)}" width="2.2" height="5.2" rx=".6"/>`
+ :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1"/>`}
+function holoSVG(d,q,mini){const P=joints(d,q),f=d.view==="front";
+ const arm=i=>pl(P["s"+i],P["e"+i],P["w"+i]),leg=i=>pl(P["h"+i],P["k"+i],P["a"+i],P["f"+i]);
+ const far=f?"":`<g opacity=".38">${arm(2)}${leg(2)}${d.db===1||d.db===2?"":""}</g>`;
+ let body=far+(f?arm(2)+leg(2)+pl(P.s2,P.s1)+pl(P.h2,P.h1):"")+pl(P.hip,P.neck)+arm(1)+leg(1)+`<circle cx="${P.head[0].toFixed(1)}" cy="${P.head[1].toFixed(1)}" r="5" fill="rgba(127,246,255,.12)"/>`;
+ if(d.db)body+=dumbbell(d,P.w1)+(d.db===2&&f?dumbbell(d,P.w2):"")+(d.db===2&&!f?`<g opacity=".38">${dumbbell(d,P.w2)}</g>`:"");
+ if(d.bar)body+=`<path d="M${(P.w1[0]-11).toFixed(1)} ${P.w1[1].toFixed(1)}h22"/><path d="M${P.w1[0].toFixed(1)} ${P.w1[1].toFixed(1)}L${d.bar[0]} ${d.bar[1]}" stroke-width=".7" opacity=".6"/>`;
+ const dots=mini?"":["e1","w1","k1","a1","s1","hip"].map(j=>`<circle cx="${P[j][0].toFixed(1)}" cy="${P[j][1].toFixed(1)}" r="1.15" fill="#e9feff" stroke="none"/>`).join("");
+ return `<ellipse cx="50" cy="91" rx="44" ry="5.5" fill="url(#hplat)"/>${mini?"":`<path d="M10 91L22 8H78L90 91Z" fill="url(#hbeam)"/><g stroke="#7ff6ff" stroke-width=".25" opacity=".25">${[20,35,50,65,80].map(x=>`<path d="M${x} 88.5V93.5"/>`).join("")}</g>`}
+ <g fill="rgba(127,246,255,.08)" stroke="#5ee9f7" stroke-width="1" opacity=".5" stroke-linejoin="round">${d.props||""}</g>
+ <g fill="none" stroke="#7ff6ff" stroke-width="${mini?3:2.2}" stroke-linecap="round" stroke-linejoin="round" filter="url(#hglow)">${body}</g>${dots}`}
+const thumbFor=id=>DEMO[id]?`<button type="button" class="thumb" data-demo="${id}" aria-label="Show me how"><svg viewBox="8 18 84 78" preserveAspectRatio="xMidYMax meet">${holoSVG(DEMO[id],fullPose(DEMO[id],DEMO[id].B),true)}</svg><span>Show me</span></button>`:"";
+let dmRaf=null,dmSlow=false,dmT0=0;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function openDemo(id){const d=DEMO[id];if(!d)return;let e=null;for(const p of Object.values(PLAN))for(const x of p.ex)if(x.id===id)e=e||x;
+ $("dmName").textContent=e?e.n:"";$("dmMeta").textContent=e?`${e.s>1?e.s+" sets × ":""}${e.r}${e.rs?` · rest ${e.rs>=120?e.rs/60+" min":e.rs+" s"}`:""}`:"";
+ $("dmSteps").innerHTML=d.steps.map(s=>`<li>${esc(s)}</li>`).join("");$("dmMistake").innerHTML=`<b>Mistake to avoid:</b> ${esc(d.bad)}`;
+ $("demo").hidden=false;document.body.style.overflow="hidden";
+ const A=fullPose(d,d.A),B=fullPose(d,d.B),svg=$("dmSvg");dmT0=performance.now();cancelAnimationFrame(dmRaf);
+ const frame=now=>{const dur=(d.dur||2400)*(dmSlow||reduced?2.2:1),ph=((now-dmT0)%dur)/dur;let u=ph<.5?ph*2:2-ph*2;u=Math.min(1,Math.max(0,(u-.12)/.76));
+  const k=reduced?(u<.5?0:1):.5-.5*Math.cos(Math.PI*u),q={};for(const key in A)q[key]=A[key]+(B[key]-A[key])*k;
+  svg.innerHTML=holoSVG(d,q,false);dmRaf=requestAnimationFrame(frame)};
+ dmRaf=requestAnimationFrame(frame);$("dmClose").focus()}
+function closeDemo(){cancelAnimationFrame(dmRaf);$("demo").hidden=true;document.body.style.overflow=""}
+$("dmClose").onclick=closeDemo;
+$("demo").addEventListener("click",ev=>{if(ev.target===$("demo"))closeDemo()});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("demo").hidden)closeDemo()});
+$("dmSpeed").onclick=()=>{dmSlow=!dmSlow;$("dmSpeed").textContent=dmSlow?"Normal speed":"Slow-mo";dmT0=performance.now()};
 function renderToday(){
  const p=planFor(sel),L=peek(sel),r=pct(sel),d=parse(sel);
  $("hDate").textContent=(sel===TODAY?"Today · ":"")+d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
@@ -329,13 +450,13 @@ function renderToday(){
   const plates=e.s===1?`<button type="button" class="plate wide ${n?"on":""}" data-ex="${e.id}" data-i="1">${n?"Done ✓":"Mark done"}</button>`
    :[...Array(e.s)].map((_,i)=>`<button type="button" class="plate ${i<n?"on":""}" data-ex="${e.id}" data-i="${i+1}" aria-label="Set ${i+1}">${i+1}</button>`).join("");
   const w=(e.s>1&&!e.nw)?`<label class="wt"><input type="text" inputmode="decimal" data-w="${e.id}" value="${esc(L.w[e.id]||"")}" placeholder="${last?esc(last):e.unit||"lb"}" aria-label="${esc(e.n)} ${e.unit||"weight"}">${last?"last "+esc(last):e.unit||"lb"}</label>`:"";
-  return `<div class="card ex"><div class="exh"><p class="exn">${esc(e.n)}</p><span class="exm">${e.s>1?e.s+" × ":""}${esc(e.r)}</span></div><p class="tip">${esc(e.t)}</p><div class="sets">${plates}${w}</div></div>`}).join("")
+  return `<div class="card ex"><div class="exrow">${thumbFor(e.id)}<div><div class="exh"><p class="exn">${esc(e.n)}</p><span class="exm">${e.s>1?e.s+" × ":""}${esc(e.r)}</span></div><p class="tip">${esc(e.t)}</p></div></div><div class="sets">${plates}${w}</div></div>`}).join("")
   +(p.fin?`<div class="fin"><b>Finisher:</b> ${esc(p.fin)}</div>`:"");
 }
 function renderPlan(){
  const order=[1,2,3,4,5,6,0];
  $("weekPlan").innerHTML=order.map(i=>{const p=PLAN[WEEK[i]];return `<li><div class="planday"><span class="d">${DAYN[i]}</span><span><span class="ttl">${esc(p.name)}</span><br><span class="note" style="margin:0">${esc(p.sub)}</span></span><span></span></div></li>`}).join("");
- $("workouts").innerHTML=["A","B","C","cardio"].map(k=>{const p=PLAN[k];return `<details><summary>${esc(p.name)}<span>${esc(p.sub)}</span></summary><ol>${p.ex.map(e=>`<li><b>${esc(e.n)}</b> · ${e.s>1?e.s+" × ":""}${esc(e.r)}${e.rs?` · rest ${e.rs>=120?e.rs/60+" min":e.rs+" s"}`:""}<br>${esc(e.t)}</li>`).join("")}${p.fin?`<li><b>Finisher</b> · ${esc(p.fin)}</li>`:""}</ol></details>`}).join("");
+ $("workouts").innerHTML=["A","B","C","cardio"].map(k=>{const p=PLAN[k];return `<details><summary>${esc(p.name)}<span>${esc(p.sub)}</span></summary><ol>${p.ex.map(e=>`<li><b>${esc(e.n)}</b> · ${e.s>1?e.s+" × ":""}${esc(e.r)}${e.rs?` · rest ${e.rs>=120?e.rs/60+" min":e.rs+" s"}`:""}<br>${esc(e.t)}${DEMO[e.id]?`<br><button type="button" class="watch" data-demo="${e.id}">Watch how</button>`:""}</li>`).join("")}${p.fin?`<li><b>Finisher</b> · ${esc(p.fin)}</li>`:""}</ol></details>`}).join("");
 }
 function renderFood(){
  const L=peek(TODAY);let k=0,p=0;
@@ -404,6 +525,7 @@ $("tmAdd").onclick=()=>{tEnd=Math.max(tEnd,Date.now())+30000;tTot+=30;$("timer")
 $("tmSkip").onclick=()=>{clearInterval(tInt);$("timer").hidden=true};
 
 document.addEventListener("click",ev=>{
+ const dm=ev.target.closest("[data-demo]");if(dm){openDemo(dm.dataset.demo);return}
  const tb=ev.target.closest(".tab");if(tb){view=tb.dataset.v;window.scrollTo(0,0);render();return}
  const wd=ev.target.closest("[data-d]");if(wd){sel=wd.dataset.d;renderToday();return}
  const pl=ev.target.closest(".plate");if(pl){const L=day(sel),id=pl.dataset.ex,i=+pl.dataset.i,cur=L.sets[id]||0;L.sets[id]=cur===i?i-1:i;save();
